@@ -13,7 +13,7 @@ const { ch1, ch2, ch3 } = require("./prd_content_part1");
 const { ch4, ch5, ch6 } = require("./prd_content_part2");
 const { appA, appB } = require("./prd_content_part3");
 
-const OUT = "/home/z/my-project/download/\u53a8\u623f\u52a9\u624b\u8f6f\u4ef6\u4ea7\u54c1\u9700\u6c42\u6587\u6863PRD_V1.0.docx";
+const OUT = "/home/z/my-project/download/厨房助手软件产品需求文档PRD_V1.1.docx";
 
 // ── 页面与页码 ──
 const pgSize = { width: 11906, height: 16838 };
@@ -26,7 +26,7 @@ function makeHeader() {
       spacing: { after: 0, line: 240 },
       border: { bottom: { style: "single", size: 2, color: "DDD0C8", space: 4 } },
       children: [new TextRun({
-        text: "\u53a8\u623f\u52a9\u624b\u8f6f\u4ef6\u4ea7\u54c1\u9700\u6c42\u6587\u6863\uff08PRD\uff09",
+        text: "厨房助手软件产品需求文档（PRD）",
         size: 18, color: "808080", font: { eastAsia: "SimSun", ascii: "Times New Roman" },
       })],
     })],
@@ -55,16 +55,16 @@ const numberingConfig = ["steps-a1", "steps-a2", "steps-a3", "steps-a4"].map(ref
 
 // ── 封面配置（R4 + GO-1） ──
 const coverConfig = {
-  title: "\u53a8\u623f\u52a9\u624b\u8f6f\u4ef6\u4ea7\u54c1\u9700\u6c42\u6587\u6863",
-  subtitle: "\u684c\u9762\u98ce\u683c \u00b7 \u83dc\u8c31\u6d4f\u89c8\u4e0e\u70f9\u996a\u6307\u5bfc\u5e94\u7528",
+  title: "厨房助手软件产品需求文档",
+  subtitle: "桌面风格 · 菜谱浏览与烹饪指导应用",
   englishLabel: "PRODUCT REQUIREMENTS DOCUMENT",
   metaLines: [
-    "\u6587\u6863\u7248\u672c\uff1aV1.0",
-    "\u7f16\u5199\u65e5\u671f\uff1a2026 \u5e74 12 \u6708 14 \u65e5",
-    "\u6587\u6863\u72b6\u6001\uff1a\u5f85\u8bc4\u5ba1\uff08\u6d3b\u6587\u6863\uff0c\u53ef\u5b9e\u65f6\u4fee\u6539\uff09",
+    "文档版本：V1.1",
+    "编写日期：2026 年 12 月 14 日",
+    "文档状态：待评审（活文档，可实时修改）",
   ],
-  footerLeft: "\u53a8\u623f\u52a9\u624b\u9879\u76ee\u7ec4",
-  footerRight: "Kitchen Assistant \u00b7 PRD V1.0",
+  footerLeft: "厨房助手项目组",
+  footerRight: "Kitchen Assistant · PRD V1.1",
   palette: COVER,
 };
 
@@ -73,7 +73,7 @@ const tocChildren = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 480, after: 360, line: 480, lineRule: "atLeast" },
-    children: [new TextRun({ text: "\u76ee\u3000\u5f55", bold: true, size: 32,
+    children: [new TextRun({ text: "目　录", bold: true, size: 32,
       font: { eastAsia: "SimHei", ascii: "Times New Roman" }, color: "000000" })],
   }),
   new TableOfContents("Table of Contents", {
@@ -83,7 +83,7 @@ const tocChildren = [
   new Paragraph({
     spacing: { before: 200, line: 312 },
     children: [new TextRun({
-      text: "\u6ce8\uff1a\u672c\u76ee\u5f55\u7531\u57df\u4ee3\u7801\u751f\u6210\u3002\u4e3a\u4fdd\u8bc1\u9875\u7801\u51c6\u786e\uff0c\u8bf7\u5728\u7f16\u8f91\u4fee\u6539\u6587\u6863\u540e\u53f3\u952e\u70b9\u51fb\u76ee\u5f55\u5e76\u9009\u62e9\u201c\u66f4\u65b0\u57df\u201d\u3002",
+      text: "注：本目录由域代码生成。为保证页码准确，请在编辑修改文档后右键点击目录并选择“更新域”。",
       italics: true, size: 18, color: "888888",
       font: { eastAsia: "SimSun", ascii: "Times New Roman" },
     })],
@@ -97,8 +97,8 @@ const bodyChildren = [
 
 // ── 文档 ──
 const doc = new Document({
-  creator: "\u53a8\u623f\u52a9\u624b\u9879\u76ee\u7ec4",
-  title: "\u53a8\u623f\u52a9\u624b\u8f6f\u4ef6\u4ea7\u54c1\u9700\u6c42\u6587\u6863 V1.0",
+  creator: "厨房助手项目组",
+  title: "厨房助手软件产品需求文档 V1.1",
   styles: {
     default: {
       document: {
