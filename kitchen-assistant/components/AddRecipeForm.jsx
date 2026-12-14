@@ -3,6 +3,7 @@
 
 import { useRef, useState } from "react";
 import { compressImage, validateImageFile, AMOUNT_UNITS } from "../lib/storage";
+import { CATEGORIES } from "../lib/recipes";
 
 const DIFFICULTIES = ["简单", "中等", "较难"];
 
@@ -10,6 +11,7 @@ const emptyIngredient = () => ({ name: "", num: "", unit: "克", note: "" });
 
 export default function AddRecipeForm({ existingCount, onCancel, onSave }) {
   const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
   const [difficulty, setDifficulty] = useState("中等");
   const [cookTime, setCookTime] = useState("");
   const [servings, setServings] = useState("");
@@ -53,13 +55,14 @@ export default function AddRecipeForm({ existingCount, onCancel, onSave }) {
     }
   }
 
-  // ── 校验（PRD FR-04：菜名非空、至少 1 条步骤；食材用量为空提示补全；错误项高亮） ──
-  const [errFields, setErrFields] = useState({ name: false, ingAmounts: [], steps: false });
+  // ── 校验（PRD FR-04：菜名非空、分类已选、至少 1 条步骤；食材用量为空提示补全；错误项高亮） ──
+  const [errFields, setErrFields] = useState({ name: false, category: false, ingAmounts: [], steps: false });
 
   function validate() {
     const errs = [];
-    const flags = { name: false, ingAmounts: [], steps: false };
+    const flags = { name: false, category: false, ingAmounts: [], steps: false };
     if (!name.trim()) { errs.push("请填写菜名"); flags.name = true; }
+    if (!category) { errs.push("请选择菜品分类（荤菜 / 素菜 / 小吃 / 面食 / 早餐 / 甜品 / 饮品）"); flags.category = true; }
     if (steps.length === 0 || steps.every((s) => !s.text.trim())) {
       errs.push("请至少填写 1 条烹饪步骤");
       flags.steps = true;
@@ -83,6 +86,7 @@ export default function AddRecipeForm({ existingCount, onCancel, onSave }) {
     const recipe = {
       id: `custom-${existingCount + 1}-${Date.now().toString(36)}`,
       name: name.trim(),
+      category,
       difficulty,
       cookTime: cookTime.trim() || "时长自定",
       servings: servings.trim() || "份量自定",
@@ -128,6 +132,18 @@ export default function AddRecipeForm({ existingCount, onCancel, onSave }) {
       <div className="field">
         <label className="field-label">菜名<span className="req">*</span></label>
         <input className={"input" + (errFields.name ? " err" : "")} value={name} onChange={(e) => setName(e.target.value)} placeholder="如：外婆牌辣椒炒肉" maxLength={30} />
+      </div>
+
+      <div className="field">
+        <label className="field-label">菜品分类<span className="req">*</span>（保存后将归入该分类展示）</label>
+        <select
+          className={"select" + (errFields.category ? " err" : "")}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="" disabled>请选择分类</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
       </div>
 
       <div className="row-2">

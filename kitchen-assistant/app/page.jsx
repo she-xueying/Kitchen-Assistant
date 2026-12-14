@@ -1,4 +1,4 @@
-// app/page.jsx — 厨房助手主界面（PRD V1.1：左菜谱列表 + 右详情分栏、FR-01~04）
+// app/page.jsx — 厨房助手主界面（PRD V1.2：左菜谱列表 + 右详情分栏、FR-01~05 含分类浏览）
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -12,14 +12,16 @@ export default function Page() {
   const [customRecipes, setCustomRecipes] = useState([]);
   const [selectedId, setSelectedId] = useState(BUILTIN_RECIPES[0].id);
   const [mode, setMode] = useState("detail"); // detail | add
+  const [activeCategory, setActiveCategory] = useState("全部"); // FR-05：全部 + 七个分类
   const [storageWarning, setStorageWarning] = useState(false); // 写入失败时提示“本次保存可能无法保留”
   const detailRef = useRef(null);
 
-  // 挂载时读取本地自定义菜谱（PRD：刷新/重开不丢失）
+  // 挂载时读取本地自定义菜谱（PRD：刷新/重开不丢失）；历史遗留无分类的默认归入荤菜
   useEffect(() => {
     const stored = loadCustomRecipes();
     if (stored.length) {
-      setCustomRecipes(stored);
+      const migrated = stored.map((r) => (r.category ? r : { ...r, category: "荤菜" }));
+      setCustomRecipes(migrated);
     }
   }, []);
 
@@ -34,6 +36,17 @@ export default function Page() {
   function handleSelect(id) {
     setSelectedId(id);
     setMode("detail");
+  }
+
+  // FR-05 分类切换：若当前选中菜不在目标分类内，详情自动切换为该分类第一道菜
+  function handleCategoryChange(cat) {
+    setActiveCategory(cat);
+    if (cat !== "全部") {
+      const inCat = allRecipes.find((r) => r.category === cat);
+      if (inCat && selected?.category !== cat) {
+        setSelectedId(inCat.id);
+      }
+    }
   }
 
   function handleAddRecipe(recipe) {
@@ -52,6 +65,8 @@ export default function Page() {
         selectedId={mode === "add" ? "" : selectedId}
         onSelect={handleSelect}
         onAdd={() => setMode("add")}
+        activeCategory={activeCategory}
+        onCategoryChange={handleCategoryChange}
       />
       <section className="detail-panel" ref={detailRef}>
         {mode === "add" ? (

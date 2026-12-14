@@ -1,12 +1,12 @@
 
-> kitchen-assistant@1.1.0 start
+> kitchen-assistant@1.2.0 start
 > next start -H 0.0.0.0 -p 3000
 
 ▲ Next.js 16.5.1
 - Local:         http://localhost:3000
 - Network:       http://0.0.0.0:3000
-✓ Ready in 117ms
+✓ Ready in 120ms
 ⚠ Warning: Next.js ignored package-lock.json in /home/z because it is outside the current Git repository (/home/z/my-project).
  To use this directory, set `outputFileTracingRoot` in your Next.js config.
 
-✓ Running next.config.mjs took 12ms
+✓ Running next.config.mjs took 13ms

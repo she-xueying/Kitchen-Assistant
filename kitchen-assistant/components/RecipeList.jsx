@@ -1,9 +1,36 @@
-// components/RecipeList.jsx — 左侧菜谱列表（FR-01：缩略图卡片、内置在前 + 自定义在后、底部添加入口）
+// components/RecipeList.jsx — 左侧菜谱列表（FR-01/FR-05：分类筛选条、按分类分组、底部添加入口）
 "use client";
 
 import SmartImage from "./SmartImage";
+import { CATEGORIES } from "../lib/recipes";
 
-export default function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
+function RecipeCard({ r, selected, onSelect }) {
+  return (
+    <div
+      className={"recipe-card" + (selected ? " selected" : "")}
+      onClick={() => onSelect(r.id)}
+      role="button"
+      aria-pressed={selected}
+    >
+      <SmartImage src={r.dishImage} alt={r.name} className="recipe-thumb" />
+      <div className="recipe-card-info">
+        <div className="recipe-card-name">
+          {r.name}
+          {r.source === "custom" ? <span className="badge-custom">自定义</span> : null}
+        </div>
+        <div className="recipe-card-meta">
+          <span>难度 {r.difficulty}</span>
+          <span>{r.cookTime}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function RecipeList({ recipes, selectedId, onSelect, onAdd, activeCategory, onCategoryChange }) {
+  const cat = activeCategory || "全部";
+  const shown = cat === "全部" ? recipes : recipes.filter((r) => r.category === cat);
+
   return (
     <aside className="left-panel">
       <div className="brand">
@@ -18,28 +45,43 @@ export default function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
         <div className="brand-sub">家常菜谱 · 备料跟做</div>
       </div>
 
-      <div className="recipe-list">
-        {recipes.map((r) => (
-          <div
-            key={r.id}
-            className={"recipe-card" + (r.id === selectedId ? " selected" : "")}
-            onClick={() => onSelect(r.id)}
-            role="button"
-            aria-pressed={r.id === selectedId}
+      {/* FR-05 分类筛选条：全部 + 七个固定分类 */}
+      <div className="cat-bar">
+        {["全部", ...CATEGORIES].map((c) => (
+          <button
+            key={c}
+            className={"cat-btn" + (c === cat ? " active" : "")}
+            onClick={() => onCategoryChange(c)}
           >
-            <SmartImage src={r.dishImage} alt={r.name} className="recipe-thumb" />
-            <div className="recipe-card-info">
-              <div className="recipe-card-name">
-                {r.name}
-                {r.source === "custom" ? <span className="badge-custom">自定义</span> : null}
-              </div>
-              <div className="recipe-card-meta">
-                <span>难度 {r.difficulty}</span>
-                <span>{r.cookTime}</span>
-              </div>
-            </div>
-          </div>
+            {c}
+          </button>
         ))}
+      </div>
+
+      <div className="recipe-list">
+        {shown.length === 0 ? (
+          <div className="cat-empty">该分类暂无菜谱</div>
+        ) : cat === "全部" ? (
+          CATEGORIES.map((group) => {
+            const items = recipes.filter((r) => r.category === group);
+            if (!items.length) return null;
+            return (
+              <div className="cat-group" key={group}>
+                <div className="cat-group-title">
+                  <span>{group}</span>
+                  <span>{items.length} 道</span>
+                </div>
+                {items.map((r) => (
+                  <RecipeCard key={r.id} r={r} selected={r.id === selectedId} onSelect={onSelect} />
+                ))}
+              </div>
+            );
+          })
+        ) : (
+          shown.map((r) => (
+            <RecipeCard key={r.id} r={r} selected={r.id === selectedId} onSelect={onSelect} />
+          ))
+        )}
       </div>
 
       <button className="add-btn" onClick={onAdd}>+ 添加菜品</button>

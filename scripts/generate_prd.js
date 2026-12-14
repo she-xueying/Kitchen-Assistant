@@ -13,7 +13,7 @@ const { ch1, ch2, ch3 } = require("./prd_content_part1");
 const { ch4, ch5, ch6 } = require("./prd_content_part2");
 const { appA, appB } = require("./prd_content_part3");
 
-const OUT = "/home/z/my-project/download/厨房助手软件产品需求文档PRD_V1.1.docx";
+const OUT = "/home/z/my-project/download/厨房助手软件产品需求文档PRD_V1.2.docx";
 
 // ── 页面与页码 ──
 const pgSize = { width: 11906, height: 16838 };
@@ -49,7 +49,7 @@ const stepLevel = {
   alignment: AlignmentType.LEFT,
   style: { paragraph: { indent: { left: 480, hanging: 360 } } },
 };
-const numberingConfig = ["steps-a1", "steps-a2", "steps-a3", "steps-a4"].map(ref => ({
+const numberingConfig = ["steps-a1", "steps-a2", "steps-a3", "steps-a4", "steps-a5", "steps-a6", "steps-a7", "steps-a8", "steps-a9"].map(ref => ({
   reference: ref, levels: [stepLevel],
 }));
 
@@ -59,12 +59,12 @@ const coverConfig = {
   subtitle: "桌面风格 · 菜谱浏览与烹饪指导应用",
   englishLabel: "PRODUCT REQUIREMENTS DOCUMENT",
   metaLines: [
-    "文档版本：V1.1",
+    "文档版本：V1.2",
     "编写日期：2026 年 12 月 14 日",
     "文档状态：待评审（活文档，可实时修改）",
   ],
   footerLeft: "厨房助手项目组",
-  footerRight: "Kitchen Assistant · PRD V1.1",
+  footerRight: "Kitchen Assistant · PRD V1.2",
   palette: COVER,
 };
 
@@ -98,7 +98,7 @@ const bodyChildren = [
 // ── 文档 ──
 const doc = new Document({
   creator: "厨房助手项目组",
-  title: "厨房助手软件产品需求文档 V1.1",
+  title: "厨房助手软件产品需求文档 V1.2",
   styles: {
     default: {
       document: {

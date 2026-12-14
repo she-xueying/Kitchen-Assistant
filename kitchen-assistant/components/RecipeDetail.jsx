@@ -1,4 +1,4 @@
-// components/RecipeDetail.jsx — 右侧菜谱详情（FR-02：大图 / 标签 / 食材表 / 左图右文步骤 / 小贴士）
+// components/RecipeDetail.jsx — 右侧菜谱详情（FR-02：大图 / 分类标签 / 食材表 / 左图右文步骤 / 小贴士）
 "use client";
 
 import SmartImage from "./SmartImage";
@@ -18,6 +18,7 @@ export default function RecipeDetail({ recipe }) {
         </div>
         <div className="detail-flavor">{recipe.flavor || "家常口味"}</div>
         <div className="tag-row">
+          {recipe.category ? <span className="tag cat-tag">分类：{recipe.category}</span> : null}
           <span className="tag">难度：{recipe.difficulty}</span>
           <span className="tag">时长：{recipe.cookTime}</span>
           <span className="tag">份量：{recipe.servings}</span>

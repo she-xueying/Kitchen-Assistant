@@ -12,7 +12,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$storage$2e$js__$5b$ap
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$RecipeList$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/RecipeList.jsx [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$RecipeDetail$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/RecipeDetail.jsx [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$AddRecipeForm$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/AddRecipeForm.jsx [app-ssr] (ecmascript)");
-// app/page.jsx — 厨房助手主界面（PRD V1.1：左菜谱列表 + 右详情分栏、FR-01~04）
+// app/page.jsx — 厨房助手主界面（PRD V1.2：左菜谱列表 + 右详情分栏、FR-01~05 含分类浏览）
 "use client";
 ;
 ;
@@ -25,13 +25,18 @@ function Page() {
     const [customRecipes, setCustomRecipes] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
     const [selectedId, setSelectedId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["BUILTIN_RECIPES"][0].id);
     const [mode, setMode] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("detail"); // detail | add
+    const [activeCategory, setActiveCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("全部"); // FR-05：全部 + 七个分类
     const [storageWarning, setStorageWarning] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false); // 写入失败时提示“本次保存可能无法保留”
     const detailRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
-    // 挂载时读取本地自定义菜谱（PRD：刷新/重开不丢失）
+    // 挂载时读取本地自定义菜谱（PRD：刷新/重开不丢失）；历史遗留无分类的默认归入荤菜
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
         const stored = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$storage$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["loadCustomRecipes"])();
         if (stored.length) {
-            setCustomRecipes(stored);
+            const migrated = stored.map((r)=>r.category ? r : {
+                    ...r,
+                    category: "荤菜"
+                });
+            setCustomRecipes(migrated);
         }
     }, []);
     const allRecipes = [
@@ -52,6 +57,16 @@ function Page() {
         setSelectedId(id);
         setMode("detail");
     }
+    // FR-05 分类切换：若当前选中菜不在目标分类内，详情自动切换为该分类第一道菜
+    function handleCategoryChange(cat) {
+        setActiveCategory(cat);
+        if (cat !== "全部") {
+            const inCat = allRecipes.find((r)=>r.category === cat);
+            if (inCat && selected?.category !== cat) {
+                setSelectedId(inCat.id);
+            }
+        }
+    }
     function handleAddRecipe(recipe) {
         const next = [
             ...customRecipes,
@@ -70,10 +85,12 @@ function Page() {
                 recipes: allRecipes,
                 selectedId: mode === "add" ? "" : selectedId,
                 onSelect: handleSelect,
-                onAdd: ()=>setMode("add")
+                onAdd: ()=>setMode("add"),
+                activeCategory: activeCategory,
+                onCategoryChange: handleCategoryChange
             }, void 0, false, {
                 fileName: "[project]/app/page.jsx",
-                lineNumber: 50,
+                lineNumber: 63,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -85,7 +102,7 @@ function Page() {
                     onSave: handleAddRecipe
                 }, void 0, false, {
                     fileName: "[project]/app/page.jsx",
-                    lineNumber: 58,
+                    lineNumber: 73,
                     columnNumber: 11
                 }, this) : selected ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                     children: [
@@ -97,38 +114,38 @@ function Page() {
                             children: "上次保存未能写入本地存储（可能是浏览器隐私模式），本次会话内可正常使用，刷新后可能无法保留。"
                         }, void 0, false, {
                             fileName: "[project]/app/page.jsx",
-                            lineNumber: 66,
+                            lineNumber: 81,
                             columnNumber: 15
                         }, this) : null,
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$RecipeDetail$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
                             recipe: selected
                         }, void 0, false, {
                             fileName: "[project]/app/page.jsx",
-                            lineNumber: 70,
+                            lineNumber: 85,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/app/page.jsx",
-                    lineNumber: 64,
+                    lineNumber: 79,
                     columnNumber: 11
                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "tips-box",
                     children: "暂无菜谱"
                 }, void 0, false, {
                     fileName: "[project]/app/page.jsx",
-                    lineNumber: 73,
+                    lineNumber: 88,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/page.jsx",
-                lineNumber: 56,
+                lineNumber: 71,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/page.jsx",
-        lineNumber: 49,
+        lineNumber: 62,
         columnNumber: 5
     }, this);
 }
@@ -142,8 +159,10 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$storage$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/storage.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/recipes.js [app-ssr] (ecmascript)");
 // components/AddRecipeForm.jsx — FR-04 自定义菜谱录入表单（右侧面板内展开，非弹窗）
 "use client";
+;
 ;
 ;
 ;
@@ -160,6 +179,7 @@ const emptyIngredient = ()=>({
     });
 function AddRecipeForm({ existingCount, onCancel, onSave }) {
     const [name, setName] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
+    const [category, setCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
     const [difficulty, setDifficulty] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("中等");
     const [cookTime, setCookTime] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
     const [servings, setServings] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
@@ -220,15 +240,42 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
             ]);
         }
     }
-    // ── 校验（PRD FR-04：菜名非空、至少 1 条步骤；食材用量为空提示补全） ──
+    // ── 校验（PRD FR-04：菜名非空、分类已选、至少 1 条步骤；食材用量为空提示补全；错误项高亮） ──
+    const [errFields, setErrFields] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({
+        name: false,
+        category: false,
+        ingAmounts: [],
+        steps: false
+    });
     function validate() {
         const errs = [];
-        if (!name.trim()) errs.push("请填写菜名");
-        if (steps.length === 0 || steps.every((s)=>!s.text.trim())) errs.push("请至少填写 1 条烹饪步骤");
-        const badIng = ings.find((g)=>g.name.trim() && (!g.num.trim() || !g.unit));
-        if (badIng) errs.push('食材"' + badIng.name + '"的用量未填写，请补全克数或勺数');
+        const flags = {
+            name: false,
+            category: false,
+            ingAmounts: [],
+            steps: false
+        };
+        if (!name.trim()) {
+            errs.push("请填写菜名");
+            flags.name = true;
+        }
+        if (!category) {
+            errs.push("请选择菜品分类（荤菜 / 素菜 / 小吃 / 面食 / 早餐 / 甜品 / 饮品）");
+            flags.category = true;
+        }
+        if (steps.length === 0 || steps.every((s)=>!s.text.trim())) {
+            errs.push("请至少填写 1 条烹饪步骤");
+            flags.steps = true;
+        }
+        ings.forEach((g, i)=>{
+            if (g.name.trim() && !g.num.trim()) {
+                errs.push(`食材"${g.name}"的用量未填写，请补全克数或勺数`);
+                flags.ingAmounts.push(i);
+            }
+        });
         const halfRow = ings.find((g)=>!g.name.trim() && (g.num.trim() || g.note.trim()));
         if (halfRow) errs.push("有食材行只填了用量/备注，请补全食材名称或删除该行");
+        setErrFields(flags);
         return errs;
     }
     function handleSubmit() {
@@ -238,6 +285,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
         const recipe = {
             id: `custom-${existingCount + 1}-${Date.now().toString(36)}`,
             name: name.trim(),
+            category,
             difficulty,
             cookTime: cookTime.trim() || "时长自定",
             servings: servings.trim() || "份量自定",
@@ -274,7 +322,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                 children: "添加菜品"
             }, void 0, false, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 102,
+                lineNumber: 117,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -282,7 +330,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                 children: "录入你的拿手菜：保存后与内置菜谱一样，点击即可查看食材与步骤。"
             }, void 0, false, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 103,
+                lineNumber: 118,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -293,7 +341,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "菜品成品图（选填，未上传时显示占位图）"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 106,
+                        lineNumber: 121,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -305,26 +353,26 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                             alt: "成品图预览"
                         }, void 0, false, {
                             fileName: "[project]/components/AddRecipeForm.jsx",
-                            lineNumber: 112,
+                            lineNumber: 127,
                             columnNumber: 24
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                             children: [
                                 "点击上传成品图",
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("br", {}, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 112,
+                                    lineNumber: 127,
                                     columnNumber: 75
                                 }, this),
                                 "JPG / PNG / WebP"
                             ]
                         }, void 0, true, {
                             fileName: "[project]/components/AddRecipeForm.jsx",
-                            lineNumber: 112,
+                            lineNumber: 127,
                             columnNumber: 62
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 107,
+                        lineNumber: 122,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -335,13 +383,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         onChange: handleHeroFile
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 114,
+                        lineNumber: 129,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 105,
+                lineNumber: 120,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -356,30 +404,86 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "*"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 118,
+                                lineNumber: 133,
                                 columnNumber: 42
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 118,
+                        lineNumber: 133,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
-                        className: "input",
+                        className: "input" + (errFields.name ? " err" : ""),
                         value: name,
                         onChange: (e)=>setName(e.target.value),
                         placeholder: "如：外婆牌辣椒炒肉",
                         maxLength: 30
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 119,
+                        lineNumber: 134,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 117,
+                lineNumber: 132,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "field",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                        className: "field-label",
+                        children: [
+                            "菜品分类",
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "req",
+                                children: "*"
+                            }, void 0, false, {
+                                fileName: "[project]/components/AddRecipeForm.jsx",
+                                lineNumber: 138,
+                                columnNumber: 44
+                            }, this),
+                            "（保存后将归入该分类展示）"
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/AddRecipeForm.jsx",
+                        lineNumber: 138,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                        className: "select" + (errFields.category ? " err" : ""),
+                        value: category,
+                        onChange: (e)=>setCategory(e.target.value),
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                value: "",
+                                disabled: true,
+                                children: "请选择分类"
+                            }, void 0, false, {
+                                fileName: "[project]/components/AddRecipeForm.jsx",
+                                lineNumber: 144,
+                                columnNumber: 11
+                            }, this),
+                            __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CATEGORIES"].map((c)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                    value: c,
+                                    children: c
+                                }, c, false, {
+                                    fileName: "[project]/components/AddRecipeForm.jsx",
+                                    lineNumber: 145,
+                                    columnNumber: 34
+                                }, this))
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/AddRecipeForm.jsx",
+                        lineNumber: 139,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/AddRecipeForm.jsx",
+                lineNumber: 137,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -393,7 +497,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "难度"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 124,
+                                lineNumber: 151,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -405,18 +509,18 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                         children: d
                                     }, d, false, {
                                         fileName: "[project]/components/AddRecipeForm.jsx",
-                                        lineNumber: 126,
+                                        lineNumber: 153,
                                         columnNumber: 38
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 125,
+                                lineNumber: 152,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 123,
+                        lineNumber: 150,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -427,7 +531,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "烹饪时长"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 130,
+                                lineNumber: 157,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -438,19 +542,19 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 maxLength: 20
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 131,
+                                lineNumber: 158,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 129,
+                        lineNumber: 156,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 122,
+                lineNumber: 149,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -464,7 +568,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "份量"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 136,
+                                lineNumber: 163,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -475,13 +579,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 maxLength: 20
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 137,
+                                lineNumber: 164,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 135,
+                        lineNumber: 162,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -492,7 +596,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "口味描述"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 140,
+                                lineNumber: 167,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -503,19 +607,19 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 maxLength: 20
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 141,
+                                lineNumber: 168,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 139,
+                        lineNumber: 166,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 134,
+                lineNumber: 161,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -530,14 +634,14 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "*"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 146,
+                                lineNumber: 173,
                                 columnNumber: 44
                             }, this),
                             "（调味料请精确到克数或勺数）"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 146,
+                        lineNumber: 173,
                         columnNumber: 9
                     }, this),
                     ings.map((g, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -551,14 +655,14 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                     maxLength: 30
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 149,
+                                    lineNumber: 176,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "amount-wrap",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
-                                            className: "input num",
+                                            className: "input num" + (errFields.ingAmounts.includes(i) ? " err" : ""),
                                             value: g.num,
                                             onChange: (e)=>setIng(i, "num", e.target.value),
                                             placeholder: "用量数字",
@@ -566,7 +670,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                             maxLength: 10
                                         }, void 0, false, {
                                             fileName: "[project]/components/AddRecipeForm.jsx",
-                                            lineNumber: 151,
+                                            lineNumber: 178,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -578,18 +682,18 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                                     children: u
                                                 }, u, false, {
                                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                                    lineNumber: 153,
+                                                    lineNumber: 180,
                                                     columnNumber: 42
                                                 }, this))
                                         }, void 0, false, {
                                             fileName: "[project]/components/AddRecipeForm.jsx",
-                                            lineNumber: 152,
+                                            lineNumber: 179,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 150,
+                                    lineNumber: 177,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -600,7 +704,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                     maxLength: 40
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 156,
+                                    lineNumber: 183,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -612,18 +716,18 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                         children: "×"
                                     }, void 0, false, {
                                         fileName: "[project]/components/AddRecipeForm.jsx",
-                                        lineNumber: 158,
+                                        lineNumber: 185,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 157,
+                                    lineNumber: 184,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, i, true, {
                             fileName: "[project]/components/AddRecipeForm.jsx",
-                            lineNumber: 148,
+                            lineNumber: 175,
                             columnNumber: 11
                         }, this)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -635,13 +739,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "+ 增加一行食材"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 162,
+                        lineNumber: 189,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 145,
+                lineNumber: 172,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -656,14 +760,14 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                 children: "*"
                             }, void 0, false, {
                                 fileName: "[project]/components/AddRecipeForm.jsx",
-                                lineNumber: 166,
+                                lineNumber: 193,
                                 columnNumber: 44
                             }, this),
                             "（每步可附一张步骤图）"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 166,
+                        lineNumber: 193,
                         columnNumber: 9
                     }, this),
                     steps.map((s, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -680,7 +784,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                     maxLength: 300
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 169,
+                                    lineNumber: 196,
                                     columnNumber: 13
                                 }, this),
                                 s.image ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
@@ -691,7 +795,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                     title: "点击移除图片"
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 178,
+                                    lineNumber: 205,
                                     columnNumber: 15
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                     className: "step-img-upload",
@@ -701,7 +805,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                             children: "步骤图"
                                         }, void 0, false, {
                                             fileName: "[project]/components/AddRecipeForm.jsx",
-                                            lineNumber: 181,
+                                            lineNumber: 208,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -711,7 +815,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                             children: "选填"
                                         }, void 0, false, {
                                             fileName: "[project]/components/AddRecipeForm.jsx",
-                                            lineNumber: 182,
+                                            lineNumber: 209,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -721,13 +825,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                             onChange: (e)=>handleStepFile(i, e)
                                         }, void 0, false, {
                                             fileName: "[project]/components/AddRecipeForm.jsx",
-                                            lineNumber: 183,
+                                            lineNumber: 210,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 180,
+                                    lineNumber: 207,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -739,18 +843,18 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                                         children: "×"
                                     }, void 0, false, {
                                         fileName: "[project]/components/AddRecipeForm.jsx",
-                                        lineNumber: 187,
+                                        lineNumber: 214,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/components/AddRecipeForm.jsx",
-                                    lineNumber: 186,
+                                    lineNumber: 213,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, i, true, {
                             fileName: "[project]/components/AddRecipeForm.jsx",
-                            lineNumber: 168,
+                            lineNumber: 195,
                             columnNumber: 11
                         }, this)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -765,13 +869,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "+ 增加一步"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 191,
+                        lineNumber: 218,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 165,
+                lineNumber: 192,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -782,7 +886,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "小贴士（选填）"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 195,
+                        lineNumber: 222,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -793,13 +897,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         maxLength: 200
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 196,
+                        lineNumber: 223,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 194,
+                lineNumber: 221,
                 columnNumber: 7
             }, this),
             errors.length > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -811,12 +915,12 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         ]
                     }, i, true, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 201,
+                        lineNumber: 228,
                         columnNumber: 33
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 200,
+                lineNumber: 227,
                 columnNumber: 9
             }, this) : null,
             warn ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -824,7 +928,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                 children: warn
             }, void 0, false, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 204,
+                lineNumber: 231,
                 columnNumber: 15
             }, this) : null,
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -836,7 +940,7 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "保存并查看"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 207,
+                        lineNumber: 234,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -845,13 +949,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                         children: "取消"
                     }, void 0, false, {
                         fileName: "[project]/components/AddRecipeForm.jsx",
-                        lineNumber: 208,
+                        lineNumber: 235,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 206,
+                lineNumber: 233,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -859,13 +963,13 @@ function AddRecipeForm({ existingCount, onCancel, onSave }) {
                 children: "菜品保存在本机浏览器中：刷新、重开浏览器不会丢失；清除浏览器数据会连同删除自定义菜谱。"
             }, void 0, false, {
                 fileName: "[project]/components/AddRecipeForm.jsx",
-                lineNumber: 210,
+                lineNumber: 237,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/AddRecipeForm.jsx",
-        lineNumber: 101,
+        lineNumber: 116,
         columnNumber: 5
     }, this);
 }
@@ -878,7 +982,7 @@ __turbopack_context__.s([
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SmartImage$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/SmartImage.jsx [app-ssr] (ecmascript)");
-// components/RecipeDetail.jsx — 右侧菜谱详情（FR-02：大图 / 标签 / 食材表 / 左图右文步骤 / 小贴士）
+// components/RecipeDetail.jsx — 右侧菜谱详情（FR-02：大图 / 分类标签 / 食材表 / 左图右文步骤 / 小贴士）
 "use client";
 ;
 ;
@@ -930,6 +1034,17 @@ function RecipeDetail({ recipe }) {
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "tag-row",
                         children: [
+                            recipe.category ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "tag cat-tag",
+                                children: [
+                                    "分类：",
+                                    recipe.category
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/RecipeDetail.jsx",
+                                lineNumber: 21,
+                                columnNumber: 30
+                            }, this) : null,
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 className: "tag",
                                 children: [
@@ -938,7 +1053,7 @@ function RecipeDetail({ recipe }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/components/RecipeDetail.jsx",
-                                lineNumber: 21,
+                                lineNumber: 22,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -949,7 +1064,7 @@ function RecipeDetail({ recipe }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/components/RecipeDetail.jsx",
-                                lineNumber: 22,
+                                lineNumber: 23,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -960,7 +1075,7 @@ function RecipeDetail({ recipe }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/components/RecipeDetail.jsx",
-                                lineNumber: 23,
+                                lineNumber: 24,
                                 columnNumber: 11
                             }, this)
                         ]
@@ -980,7 +1095,7 @@ function RecipeDetail({ recipe }) {
                 children: "食材清单"
             }, void 0, false, {
                 fileName: "[project]/components/RecipeDetail.jsx",
-                lineNumber: 27,
+                lineNumber: 28,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
@@ -993,39 +1108,39 @@ function RecipeDetail({ recipe }) {
                                     children: "类别"
                                 }, void 0, false, {
                                     fileName: "[project]/components/RecipeDetail.jsx",
-                                    lineNumber: 31,
+                                    lineNumber: 32,
                                     columnNumber: 28
                                 }, this) : null,
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                     children: "食材名称"
                                 }, void 0, false, {
                                     fileName: "[project]/components/RecipeDetail.jsx",
-                                    lineNumber: 32,
+                                    lineNumber: 33,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                     children: "用量"
                                 }, void 0, false, {
                                     fileName: "[project]/components/RecipeDetail.jsx",
-                                    lineNumber: 33,
+                                    lineNumber: 34,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                     children: "备注"
                                 }, void 0, false, {
                                     fileName: "[project]/components/RecipeDetail.jsx",
-                                    lineNumber: 34,
+                                    lineNumber: 35,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/components/RecipeDetail.jsx",
-                            lineNumber: 30,
+                            lineNumber: 31,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/components/RecipeDetail.jsx",
-                        lineNumber: 29,
+                        lineNumber: 30,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -1036,14 +1151,14 @@ function RecipeDetail({ recipe }) {
                                         children: ing.category || "—"
                                     }, void 0, false, {
                                         fileName: "[project]/components/RecipeDetail.jsx",
-                                        lineNumber: 40,
+                                        lineNumber: 41,
                                         columnNumber: 30
                                     }, this) : null,
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
                                         children: ing.name
                                     }, void 0, false, {
                                         fileName: "[project]/components/RecipeDetail.jsx",
-                                        lineNumber: 41,
+                                        lineNumber: 42,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -1051,7 +1166,7 @@ function RecipeDetail({ recipe }) {
                                         children: ing.amount
                                     }, void 0, false, {
                                         fileName: "[project]/components/RecipeDetail.jsx",
-                                        lineNumber: 42,
+                                        lineNumber: 43,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -1059,24 +1174,24 @@ function RecipeDetail({ recipe }) {
                                         children: ing.note || "—"
                                     }, void 0, false, {
                                         fileName: "[project]/components/RecipeDetail.jsx",
-                                        lineNumber: 43,
+                                        lineNumber: 44,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, idx, true, {
                                 fileName: "[project]/components/RecipeDetail.jsx",
-                                lineNumber: 39,
+                                lineNumber: 40,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/components/RecipeDetail.jsx",
-                        lineNumber: 37,
+                        lineNumber: 38,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/RecipeDetail.jsx",
-                lineNumber: 28,
+                lineNumber: 29,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1088,7 +1203,7 @@ function RecipeDetail({ recipe }) {
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/RecipeDetail.jsx",
-                lineNumber: 49,
+                lineNumber: 50,
                 columnNumber: 7
             }, this),
             recipe.steps.map((s, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1099,7 +1214,7 @@ function RecipeDetail({ recipe }) {
                             children: i + 1
                         }, void 0, false, {
                             fileName: "[project]/components/RecipeDetail.jsx",
-                            lineNumber: 52,
+                            lineNumber: 53,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SmartImage$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
@@ -1109,7 +1224,7 @@ function RecipeDetail({ recipe }) {
                             placeholderClass: "step-img"
                         }, void 0, false, {
                             fileName: "[project]/components/RecipeDetail.jsx",
-                            lineNumber: 53,
+                            lineNumber: 54,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1117,13 +1232,13 @@ function RecipeDetail({ recipe }) {
                             children: s.text
                         }, void 0, false, {
                             fileName: "[project]/components/RecipeDetail.jsx",
-                            lineNumber: 54,
+                            lineNumber: 55,
                             columnNumber: 11
                         }, this)
                     ]
                 }, i, true, {
                     fileName: "[project]/components/RecipeDetail.jsx",
-                    lineNumber: 51,
+                    lineNumber: 52,
                     columnNumber: 9
                 }, this)),
             recipe.tips ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1133,7 +1248,7 @@ function RecipeDetail({ recipe }) {
                         children: "小贴士"
                     }, void 0, false, {
                         fileName: "[project]/components/RecipeDetail.jsx",
-                        lineNumber: 60,
+                        lineNumber: 61,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1143,20 +1258,20 @@ function RecipeDetail({ recipe }) {
                                 children: "小贴士："
                             }, void 0, false, {
                                 fileName: "[project]/components/RecipeDetail.jsx",
-                                lineNumber: 61,
+                                lineNumber: 62,
                                 columnNumber: 37
                             }, this),
                             recipe.tips
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/RecipeDetail.jsx",
-                        lineNumber: 61,
+                        lineNumber: 62,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/RecipeDetail.jsx",
-                lineNumber: 59,
+                lineNumber: 60,
                 columnNumber: 9
             }, this) : null
         ]
@@ -1175,11 +1290,91 @@ __turbopack_context__.s([
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SmartImage$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/SmartImage.jsx [app-ssr] (ecmascript)");
-// components/RecipeList.jsx — 左侧菜谱列表（FR-01：缩略图卡片、内置在前 + 自定义在后、底部添加入口）
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/recipes.js [app-ssr] (ecmascript)");
+// components/RecipeList.jsx — 左侧菜谱列表（FR-01/FR-05：分类筛选条、按分类分组、底部添加入口）
 "use client";
 ;
 ;
-function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
+;
+function RecipeCard({ r, selected, onSelect }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "recipe-card" + (selected ? " selected" : ""),
+        onClick: ()=>onSelect(r.id),
+        role: "button",
+        "aria-pressed": selected,
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SmartImage$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                src: r.dishImage,
+                alt: r.name,
+                className: "recipe-thumb"
+            }, void 0, false, {
+                fileName: "[project]/components/RecipeList.jsx",
+                lineNumber: 15,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "recipe-card-info",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "recipe-card-name",
+                        children: [
+                            r.name,
+                            r.source === "custom" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "badge-custom",
+                                children: "自定义"
+                            }, void 0, false, {
+                                fileName: "[project]/components/RecipeList.jsx",
+                                lineNumber: 19,
+                                columnNumber: 36
+                            }, this) : null
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/RecipeList.jsx",
+                        lineNumber: 17,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "recipe-card-meta",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                children: [
+                                    "难度 ",
+                                    r.difficulty
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/RecipeList.jsx",
+                                lineNumber: 22,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                children: r.cookTime
+                            }, void 0, false, {
+                                fileName: "[project]/components/RecipeList.jsx",
+                                lineNumber: 23,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/RecipeList.jsx",
+                        lineNumber: 21,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/RecipeList.jsx",
+                lineNumber: 16,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/RecipeList.jsx",
+        lineNumber: 9,
+        columnNumber: 5
+    }, this);
+}
+function RecipeList({ recipes, selectedId, onSelect, onAdd, activeCategory, onCategoryChange }) {
+    const cat = activeCategory || "全部";
+    const shown = cat === "全部" ? recipes : recipes.filter((r)=>r.category === cat);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("aside", {
         className: "left-panel",
         children: [
@@ -1204,24 +1399,24 @@ function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
                                         d: "M12 2c1.5 3-1 4.5-1 7 0 1.7 1.3 3 3 3 .4 0 .8-.1 1.2-.2-.4 2.6-2.7 5.2-6.2 5.2A6.9 6.9 0 0 1 2 12c0-2.4 1.3-4.5 3.2-5.7-.1 1 .3 1.9 1 2.4C6.5 6.2 8.6 4 12 2zm0 20c-4.4 0-8-3.1-8-7.3 0-.6.5-1 1-1 .4 0 .8.3.9.7.2 3.5 3 5.6 6.1 5.6 1 0 2-.2 2.8-.7C13.5 20.9 12.8 22 12 22z"
                                     }, void 0, false, {
                                         fileName: "[project]/components/RecipeList.jsx",
-                                        lineNumber: 13,
+                                        lineNumber: 40,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/components/RecipeList.jsx",
-                                    lineNumber: 12,
+                                    lineNumber: 39,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/components/RecipeList.jsx",
-                                lineNumber: 11,
+                                lineNumber: 38,
                                 columnNumber: 11
                             }, this),
                             "厨房助手"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/RecipeList.jsx",
-                        lineNumber: 10,
+                        lineNumber: 37,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1229,94 +1424,102 @@ function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
                         children: "家常菜谱 · 备料跟做"
                     }, void 0, false, {
                         fileName: "[project]/components/RecipeList.jsx",
-                        lineNumber: 18,
+                        lineNumber: 45,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/RecipeList.jsx",
-                lineNumber: 9,
+                lineNumber: 36,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "recipe-list",
-                children: recipes.map((r)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "recipe-card" + (r.id === selectedId ? " selected" : ""),
-                        onClick: ()=>onSelect(r.id),
-                        role: "button",
-                        "aria-pressed": r.id === selectedId,
-                        children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SmartImage$2e$jsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
-                                src: r.dishImage,
-                                alt: r.name,
-                                className: "recipe-thumb"
-                            }, void 0, false, {
-                                fileName: "[project]/components/RecipeList.jsx",
-                                lineNumber: 30,
-                                columnNumber: 13
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "recipe-card-info",
-                                children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "recipe-card-name",
-                                        children: [
-                                            r.name,
-                                            r.source === "custom" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "badge-custom",
-                                                children: "自定义"
-                                            }, void 0, false, {
-                                                fileName: "[project]/components/RecipeList.jsx",
-                                                lineNumber: 34,
-                                                columnNumber: 42
-                                            }, this) : null
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/components/RecipeList.jsx",
-                                        lineNumber: 32,
-                                        columnNumber: 15
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "recipe-card-meta",
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                children: [
-                                                    "难度 ",
-                                                    r.difficulty
-                                                ]
-                                            }, void 0, true, {
-                                                fileName: "[project]/components/RecipeList.jsx",
-                                                lineNumber: 37,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                children: r.cookTime
-                                            }, void 0, false, {
-                                                fileName: "[project]/components/RecipeList.jsx",
-                                                lineNumber: 38,
-                                                columnNumber: 17
-                                            }, this)
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/components/RecipeList.jsx",
-                                        lineNumber: 36,
-                                        columnNumber: 15
-                                    }, this)
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/components/RecipeList.jsx",
-                                lineNumber: 31,
-                                columnNumber: 13
-                            }, this)
-                        ]
-                    }, r.id, true, {
+                className: "cat-bar",
+                children: [
+                    "全部",
+                    ...__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CATEGORIES"]
+                ].map((c)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                        className: "cat-btn" + (c === cat ? " active" : ""),
+                        onClick: ()=>onCategoryChange(c),
+                        children: c
+                    }, c, false, {
                         fileName: "[project]/components/RecipeList.jsx",
-                        lineNumber: 23,
+                        lineNumber: 51,
                         columnNumber: 11
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/components/RecipeList.jsx",
-                lineNumber: 21,
+                lineNumber: 49,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "recipe-list",
+                children: shown.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "cat-empty",
+                    children: "该分类暂无菜谱"
+                }, void 0, false, {
+                    fileName: "[project]/components/RecipeList.jsx",
+                    lineNumber: 63,
+                    columnNumber: 11
+                }, this) : cat === "全部" ? __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$recipes$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CATEGORIES"].map((group)=>{
+                    const items = recipes.filter((r)=>r.category === group);
+                    if (!items.length) return null;
+                    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "cat-group",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "cat-group-title",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        children: group
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/RecipeList.jsx",
+                                        lineNumber: 71,
+                                        columnNumber: 19
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        children: [
+                                            items.length,
+                                            " 道"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/components/RecipeList.jsx",
+                                        lineNumber: 72,
+                                        columnNumber: 19
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/RecipeList.jsx",
+                                lineNumber: 70,
+                                columnNumber: 17
+                            }, this),
+                            items.map((r)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(RecipeCard, {
+                                    r: r,
+                                    selected: r.id === selectedId,
+                                    onSelect: onSelect
+                                }, r.id, false, {
+                                    fileName: "[project]/components/RecipeList.jsx",
+                                    lineNumber: 75,
+                                    columnNumber: 19
+                                }, this))
+                        ]
+                    }, group, true, {
+                        fileName: "[project]/components/RecipeList.jsx",
+                        lineNumber: 69,
+                        columnNumber: 15
+                    }, this);
+                }) : shown.map((r)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(RecipeCard, {
+                        r: r,
+                        selected: r.id === selectedId,
+                        onSelect: onSelect
+                    }, r.id, false, {
+                        fileName: "[project]/components/RecipeList.jsx",
+                        lineNumber: 82,
+                        columnNumber: 13
+                    }, this))
+            }, void 0, false, {
+                fileName: "[project]/components/RecipeList.jsx",
+                lineNumber: 61,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1325,13 +1528,13 @@ function RecipeList({ recipes, selectedId, onSelect, onAdd }) {
                 children: "+ 添加菜品"
             }, void 0, false, {
                 fileName: "[project]/components/RecipeList.jsx",
-                lineNumber: 45,
+                lineNumber: 87,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/RecipeList.jsx",
-        lineNumber: 8,
+        lineNumber: 35,
         columnNumber: 5
     }, this);
 }
@@ -1345,46 +1548,42 @@ __turbopack_context__.s([
     ()=>SmartImage
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
 // components/SmartImage.jsx — 图片组件：懒加载 + 缺失/加载失败统一占位图（PRD 表 3-4）
 "use client";
 ;
-function SmartImage({ src, alt, eager = false, className = "", placeholderClass = "" }) {
-    if (!src) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Placeholder, {
-        className: placeholderClass
+;
+function SmartImage({ src, alt = "", eager = false, className = "", placeholderClass = "" }) {
+    const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    if (!src || failed) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Placeholder, {
+        className: placeholderClass || className
     }, void 0, false, {
         fileName: "[project]/components/SmartImage.jsx",
-        lineNumber: 5,
-        columnNumber: 20
+        lineNumber: 8,
+        columnNumber: 30
     }, this);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
         src: src,
-        alt: alt || "",
+        alt: alt,
         className: className,
         loading: eager ? "eager" : "lazy",
-        onError: (e)=>{
-            const el = e.currentTarget;
-            if (!el.dataset.failed) {
-                el.dataset.failed = "1";
-                el.style.display = "none";
-                if (el.nextSibling?.classList?.contains("img-fallback")) {
-                    el.nextSibling.style.display = "flex";
-                }
-            }
-        }
+        onError: ()=>setFailed(true)
     }, void 0, false, {
         fileName: "[project]/components/SmartImage.jsx",
-        lineNumber: 7,
+        lineNumber: 10,
         columnNumber: 5
     }, this);
 }
 function Placeholder({ className = "" }) {
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: `img-placeholder ${className}`,
+        role: "img",
+        "aria-label": "暂无图片",
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
             viewBox: "0 0 64 64",
             fill: "none",
             xmlns: "http://www.w3.org/2000/svg",
-            "aria-label": "暂无图片",
+            "aria-hidden": "true",
             children: [
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
                     cx: "32",
@@ -1394,7 +1593,7 @@ function Placeholder({ className = "" }) {
                     strokeWidth: "3"
                 }, void 0, false, {
                     fileName: "[project]/components/SmartImage.jsx",
-                    lineNumber: 30,
+                    lineNumber: 24,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
@@ -1405,7 +1604,7 @@ function Placeholder({ className = "" }) {
                     strokeWidth: "2.5"
                 }, void 0, false, {
                     fileName: "[project]/components/SmartImage.jsx",
-                    lineNumber: 31,
+                    lineNumber: 25,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
@@ -1415,34 +1614,48 @@ function Placeholder({ className = "" }) {
                     strokeLinecap: "round"
                 }, void 0, false, {
                     fileName: "[project]/components/SmartImage.jsx",
-                    lineNumber: 32,
+                    lineNumber: 26,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/components/SmartImage.jsx",
-            lineNumber: 29,
+            lineNumber: 23,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/components/SmartImage.jsx",
-        lineNumber: 28,
+        lineNumber: 22,
         columnNumber: 5
     }, this);
 }
 }),"[project]/lib/recipes.js [app-ssr] (ecmascript)",((__turbopack_context__) => {
 
 
-// lib/recipes.js — 内置菜谱数据（严格对应 PRD V1.1 附录 A，字段结构见 3.3 数据模型）
+// lib/recipes.js — 内置菜谱数据（严格对应 PRD V1.2 附录 A，字段结构见 3.3 数据模型）
+// V1.2：新增 category 字段与七个固定分类；默认菜谱由 4 道扩至 9 道，每类至少 1 道
 // 调味料用量均为精确克数/勺数；勺以瓷勺计（1 瓷勺 ≈ 15 克）
+// 七个固定分类（PRD FR-05：荤菜、素菜、小吃、面食、早餐、甜品、饮品）
 __turbopack_context__.s([
     "BUILTIN_RECIPES",
-    ()=>BUILTIN_RECIPES
+    ()=>BUILTIN_RECIPES,
+    "CATEGORIES",
+    ()=>CATEGORIES
 ]);
+const CATEGORIES = [
+    "荤菜",
+    "素菜",
+    "小吃",
+    "面食",
+    "早餐",
+    "甜品",
+    "饮品"
+];
 const BUILTIN_RECIPES = [
     {
         id: "recipe-001",
         name: "红烧肉",
+        category: "荤菜",
         difficulty: "中等",
         cookTime: "约 90 分钟",
         servings: "3-4 人份",
@@ -1545,6 +1758,7 @@ const BUILTIN_RECIPES = [
     {
         id: "recipe-002",
         name: "红烧猪蹄",
+        category: "荤菜",
         difficulty: "中等",
         cookTime: "约 120 分钟",
         servings: "3-4 人份",
@@ -1652,6 +1866,7 @@ const BUILTIN_RECIPES = [
     {
         id: "recipe-003",
         name: "麻辣香锅",
+        category: "荤菜",
         difficulty: "简单",
         cookTime: "约 40 分钟",
         servings: "2-3 人份",
@@ -1793,14 +2008,110 @@ const BUILTIN_RECIPES = [
     },
     {
         id: "recipe-004",
+        name: "地三鲜",
+        category: "素菜",
+        difficulty: "简单",
+        cookTime: "约 25 分钟",
+        servings: "2-3 人份",
+        flavor: "咸鲜微甜、外酥里嫩",
+        dishImage: "/images/disanxian.jpg",
+        source: "builtin",
+        ingredients: [
+            {
+                name: "土豆",
+                amount: "2 个（约 300 克）",
+                note: "去皮切滚刀块"
+            },
+            {
+                name: "茄子",
+                amount: "1 个（约 300 克）",
+                note: "切滚刀块"
+            },
+            {
+                name: "青椒",
+                amount: "1 个（约 100 克）",
+                note: "去籽切块"
+            },
+            {
+                name: "大蒜",
+                amount: "4 瓣",
+                note: "切末"
+            },
+            {
+                name: "生抽",
+                amount: "20 克",
+                note: "约 1 瓷勺半"
+            },
+            {
+                name: "老抽",
+                amount: "5 克",
+                note: "约 1 茶勺，用于上色"
+            },
+            {
+                name: "白糖",
+                amount: "10 克",
+                note: "约 2 茶勺，提鲜"
+            },
+            {
+                name: "盐",
+                amount: "3 克",
+                note: ""
+            },
+            {
+                name: "淀粉",
+                amount: "30 克",
+                note: "约 2 瓷勺：20 克裹粉、10 克调水淀粉"
+            },
+            {
+                name: "清水",
+                amount: "30 毫升",
+                note: "调水淀粉用"
+            },
+            {
+                name: "食用油",
+                amount: "500 毫升",
+                note: "炸制用，实耗约 50 毫升"
+            }
+        ],
+        steps: [
+            {
+                text: "土豆、茄子去皮切滚刀块，青椒去籽切块，大蒜切末。",
+                image: "/images/a4-s1.jpg"
+            },
+            {
+                text: "土豆块与茄子块分别薄裹一层干淀粉（约 20 克），拍掉浮粉备用。",
+                image: "/images/a4-s2.jpg"
+            },
+            {
+                text: "锅中倒入食用油，烧至六成热（木筷插入周围冒小泡），先炸土豆块约 3 分钟至表面金黄捞出，再炸茄子块约 2 分钟至微黄，捞出沥油。",
+                image: "/images/a4-s3.jpg"
+            },
+            {
+                text: "锅留约 15 毫升底油，小火下入蒜末爆香至微黄。",
+                image: "/images/a4-s4.jpg"
+            },
+            {
+                text: "倒入土豆、茄子、青椒，转大火翻炒约 30 秒至青椒断生。",
+                image: "/images/a4-s5.jpg"
+            },
+            {
+                text: "将生抽、老抽、白糖、盐与水淀粉（10 克淀粉加 30 毫升水）混合搅匀，淋入锅中快速翻炒，至芡汁裹匀、汤汁浓稠明亮即可出锅。",
+                image: "/images/a4-s6.jpg"
+            }
+        ],
+        tips: "土豆先炸、茄子后炸，因土豆更耐炸；芡汁下锅前再搅匀一次，防止淀粉沉底结块；嗜辣可补 2 个干辣椒段与蒜末同爆香。"
+    },
+    {
+        id: "recipe-005",
         name: "麻辣烫",
+        category: "小吃",
         difficulty: "简单",
         cookTime: "约 30 分钟",
         servings: "1-2 人份",
         flavor: "麻辣、汤浓料足",
         dishImage: "/images/malatang.jpg",
         source: "builtin",
-        // 麻辣烫食材按附录 A.4 带“类别”列（汤底/主料/调味），渲染时显示类别列
+        // 麻辣烫食材按附录 A.5 带“类别”列（汤底/主料/调味），渲染时显示类别列
         ingredients: [
             {
                 name: "火锅底料",
@@ -1902,34 +2213,306 @@ const BUILTIN_RECIPES = [
         steps: [
             {
                 text: "食材洗净切好：蔬菜撕成适口大小，香菇 4 朵切花刀；耐煮食材（丸子、冻豆腐、香菇）和易熟食材（绿叶菜、粉丝）分开放置。",
-                image: "/images/a4-s1.jpg"
+                image: "/images/a5-s1.jpg"
             },
             {
                 text: "锅中放 10 毫升油，小火将 60 克火锅底料炒化、炒出红油。",
-                image: "/images/a4-s2.jpg"
+                image: "/images/a5-s2.jpg"
             },
             {
                 text: "倒入 1200 毫升清水或高汤，大火烧开后转中火煮 5 分钟让汤底出味；若加牛奶，此时倒入搅匀。",
-                image: "/images/a4-s3.jpg"
+                image: "/images/a5-s3.jpg"
             },
             {
                 text: "先下耐煮食材：丸子、冻豆腐、香菇、腐竹，中火煮 3 分钟。",
-                image: "/images/a4-s4.jpg"
+                image: "/images/a5-s4.jpg"
             },
             {
                 text: "再下宽粉或粉丝，煮 1 分钟。",
-                image: "/images/a4-s5.jpg"
+                image: "/images/a5-s5.jpg"
             },
             {
                 text: "最后下绿叶菜与午餐肉，再煮 1 分钟，至菜叶变软即可。",
-                image: "/images/a4-s6.jpg"
+                image: "/images/a5-s6.jpg"
             },
             {
                 text: "加盐与白糖调味，关火连汤盛出；喜欢麻酱口的可调一碗芝麻酱蘸食。",
-                image: "/images/a4-s7.jpg"
+                image: "/images/a5-s7.jpg"
             }
         ],
         tips: "底料本身有咸度，加盐前先尝汤；所有食材遵循耐煮先下、易熟后下，绿叶菜最后放才能保持翠绿。"
+    },
+    {
+        id: "recipe-006",
+        name: "西红柿鸡蛋面",
+        category: "面食",
+        difficulty: "简单",
+        cookTime: "约 20 分钟",
+        servings: "1-2 人份",
+        flavor: "酸甜咸鲜、汤浓面滑",
+        dishImage: "/images/xihongshijidanmian.jpg",
+        source: "builtin",
+        ingredients: [
+            {
+                name: "鲜面条",
+                amount: "200 克",
+                note: "1-2 人份量"
+            },
+            {
+                name: "西红柿",
+                amount: "2 个（约 300 克）",
+                note: "切滚刀块"
+            },
+            {
+                name: "鸡蛋",
+                amount: "2 个",
+                note: "打散成蛋液"
+            },
+            {
+                name: "大葱",
+                amount: "1/2 根",
+                note: "切葱花"
+            },
+            {
+                name: "大蒜",
+                amount: "2 瓣",
+                note: "切末"
+            },
+            {
+                name: "番茄酱",
+                amount: "15 克",
+                note: "约 1 瓷勺，增色提味"
+            },
+            {
+                name: "生抽",
+                amount: "10 克",
+                note: "约 2 茶勺"
+            },
+            {
+                name: "盐",
+                amount: "4 克",
+                note: ""
+            },
+            {
+                name: "白糖",
+                amount: "5 克",
+                note: "约 1 茶勺，提鲜去酸"
+            },
+            {
+                name: "香油",
+                amount: "5 克",
+                note: "约 1 茶勺，出锅淋"
+            },
+            {
+                name: "食用油",
+                amount: "20 毫升",
+                note: "约 1 瓷勺半"
+            },
+            {
+                name: "清水或高汤",
+                amount: "800 毫升",
+                note: "煮汤底"
+            }
+        ],
+        steps: [
+            {
+                text: "西红柿切滚刀块，鸡蛋打散，大葱切葱花、大蒜切末。",
+                image: "/images/a6-s1.jpg"
+            },
+            {
+                text: "锅中放 20 毫升食用油，中火倒入蛋液，炒成大块金黄蛋花，盛出备用。",
+                image: "/images/a6-s2.jpg"
+            },
+            {
+                text: "用锅中余油小火煸香蒜末与一半葱花，倒入番茄块，中火炒约 3 分钟至软烂出汁。",
+                image: "/images/a6-s3.jpg"
+            },
+            {
+                text: "加入番茄酱、生抽、白糖炒匀，倒入 800 毫升清水，大火烧开。",
+                image: "/images/a6-s4.jpg"
+            },
+            {
+                text: "汤滚后下入面条，中火煮约 4 分钟（依面条粗细调整），期间加盐调味。",
+                image: "/images/a6-s5.jpg"
+            },
+            {
+                text: "蛋花回锅，淋香油、撒剩余葱花，连汤盛入大碗。",
+                image: "/images/a6-s6.jpg"
+            }
+        ],
+        tips: "番茄要炒透再加水，汤味才浓；面条快熟时再放蛋花，避免煮老；喜酸可加 5 克香醋出锅提味。"
+    },
+    {
+        id: "recipe-007",
+        name: "小米南瓜粥",
+        category: "早餐",
+        difficulty: "简单",
+        cookTime: "约 45 分钟（含浸泡）",
+        servings: "2 人份",
+        flavor: "清甜绵软、米香浓郁",
+        dishImage: "/images/xiaominanguazhou.jpg",
+        source: "builtin",
+        ingredients: [
+            {
+                name: "小米",
+                amount: "100 克",
+                note: "淘洗两遍"
+            },
+            {
+                name: "南瓜",
+                amount: "250 克",
+                note: "去皮去瓤切 2 厘米小块"
+            },
+            {
+                name: "清水",
+                amount: "1200 毫升",
+                note: "米水比约 1:12"
+            },
+            {
+                name: "冰糖",
+                amount: "15 克",
+                note: "约 1 瓷勺，甜口可选"
+            }
+        ],
+        steps: [
+            {
+                text: "小米淘洗两遍，清水浸泡 15 分钟。",
+                image: "/images/a7-s1.jpg"
+            },
+            {
+                text: "南瓜去皮去瓤，切成约 2 厘米小块。",
+                image: "/images/a7-s2.jpg"
+            },
+            {
+                text: "锅中加 1200 毫升清水，放入小米与南瓜块，大火烧开。",
+                image: "/images/a7-s3.jpg"
+            },
+            {
+                text: "转小火、盖盖留缝（防溢锅）慢熬约 25 分钟，每隔 5 分钟搅动一次防粘底，至米粒开花、南瓜软融、粥体浓稠。",
+                image: "/images/a7-s4.jpg"
+            },
+            {
+                text: "关火前加入冰糖搅化（咸口可不加），盛出稍晾即食。",
+                image: "/images/a7-s5.jpg"
+            }
+        ],
+        tips: "米水比约 1:12 时粥体浓稠适中；全程小火并留缝盖盖，既防溢锅又防糊底；配一颗水煮蛋与少量蔬菜，即为完整早餐。"
+    },
+    {
+        id: "recipe-008",
+        name: "双皮奶",
+        category: "甜品",
+        difficulty: "中等",
+        cookTime: "约 40 分钟（含静置冷却）",
+        servings: "2 人份（2 小碗）",
+        flavor: "奶香浓郁、嫩滑微甜",
+        dishImage: "/images/shuangpinai.jpg",
+        source: "builtin",
+        ingredients: [
+            {
+                name: "全脂牛奶",
+                amount: "400 毫升",
+                note: "脂肪含量 3.6% 以上更易结皮"
+            },
+            {
+                name: "蛋清",
+                amount: "3 个（约 90 克）",
+                note: "只取蛋清，蛋黄另作他用"
+            },
+            {
+                name: "白砂糖",
+                amount: "30 克",
+                note: "约 2 瓷勺"
+            },
+            {
+                name: "蜜红豆",
+                amount: "20 克",
+                note: "出锅点缀，可选"
+            }
+        ],
+        steps: [
+            {
+                text: "牛奶倒入小锅，小火加热至周边冒小泡（约 80-85 ℃，勿煮沸），随即倒入两个瓷碗，静置放凉至表面结出奶皮。",
+                image: "/images/a8-s1.jpg"
+            },
+            {
+                text: "蛋清加入白砂糖，打散搅匀（勿打出泡），过筛两遍去除结块与蛋带。",
+                image: "/images/a8-s2.jpg"
+            },
+            {
+                text: "待奶皮成形后，用小刀沿碗边轻划一圈，将碗底牛奶缓缓倒回小锅（留少许牛奶压住奶皮防粘），奶皮留在碗底。",
+                image: "/images/a8-s3.jpg"
+            },
+            {
+                text: "将过筛的蛋清糖液倒回小锅牛奶中，搅匀成奶蛋液，再整体过筛一遍。",
+                image: "/images/a8-s4.jpg"
+            },
+            {
+                text: "将奶蛋液沿碗边缓缓倒回瓷碗，让碗底奶皮浮起，撇去表面气泡，盖上保鲜膜。",
+                image: "/images/a8-s5.jpg"
+            },
+            {
+                text: "蒸锅水开后放入，中小火蒸 12 分钟，关火焖 5 分钟，取出放凉至温热或冷藏，点缀蜜红豆食用。",
+                image: "/images/a8-s6.jpg"
+            }
+        ],
+        tips: "必须用全脂牛奶，脂肪足才结得出第一层奶皮；倒回奶蛋液时沿碗边缓缓倒，奶皮才会浮起不沉底；蒸时盖保鲜膜或扣碟子，防水汽滴落形成蜂窝。"
+    },
+    {
+        id: "recipe-009",
+        name: "蜂蜜柠檬水",
+        category: "饮品",
+        difficulty: "简单",
+        cookTime: "约 10 分钟",
+        servings: "1 人份（约 500 毫升）",
+        flavor: "酸甜清爽",
+        dishImage: "/images/fengminglemengshui.jpg",
+        source: "builtin",
+        ingredients: [
+            {
+                name: "柠檬",
+                amount: "1 个（约 60 克）",
+                note: "切 3-4 片约 3 毫米薄片"
+            },
+            {
+                name: "蜂蜜",
+                amount: "25 克",
+                note: "约 1 瓷勺半"
+            },
+            {
+                name: "温开水",
+                amount: "450 毫升",
+                note: "40-50 ℃ 最佳"
+            },
+            {
+                name: "冰块",
+                amount: "5-6 块",
+                note: "夏季冷饮可选"
+            }
+        ],
+        steps: [
+            {
+                text: "柠檬用食盐搓洗表皮后冲净，切 3-4 片约 3 毫米的薄片，去籽防苦。",
+                image: "/images/a9-s1.jpg"
+            },
+            {
+                text: "取 2 片柠檬放入玻璃杯，用勺背轻捣几下压出汁。",
+                image: "/images/a9-s2.jpg"
+            },
+            {
+                text: "加入蜂蜜，先倒入少量温水搅匀化开。",
+                image: "/images/a9-s3.jpg"
+            },
+            {
+                text: "继续倒入剩余温水搅匀；喜冷饮可加冰块。",
+                image: "/images/a9-s4.jpg"
+            },
+            {
+                text: "放入剩余柠檬片点缀，即刻饮用。",
+                image: "/images/a9-s5.jpg"
+            }
+        ],
+        tips: "水温不要超过 60 ℃，热水会使柠檬皮析出苦味、也破坏蜂蜜风味，建议 40-50 ℃ 温水；柠檬籽务必去净，是苦味主要来源。"
     }
 ];
 }),"[project]/lib/storage.js [app-ssr] (ecmascript)",((__turbopack_context__) => {
