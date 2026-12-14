@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[98421,a=>{var b=a.i(7997);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"zh-CN",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"厨房助手 · 家常菜谱",description:"默认内置红烧肉、红烧猪蹄、麻辣香锅、麻辣烫 4 道菜谱，点击查看食材与详细步骤；支持录入自己的菜谱。"}])},24951,(a,b,c)=>{b.exports=a.r(18622)},7997,(a,b,c)=>{b.exports=a.r(24951).vendored["react-rsc"].ReactJsxRuntime}]})(),18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},46122,function(a){a.n(a.i(98421))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__1t3z6t0ajt-zz._.js.map
