@@ -27,7 +27,7 @@ try {
   JSON.stringify(clean) === JSON.stringify(expect)
     ? ok("AC-01 列表 9 道菜按七类分组顺序一致") : fail("AC-01 顺序", clean.join(","));
   const catBtns = await page.locator(".cat-btn").allInnerTexts();
-  JSON.stringify(catBtns) === JSON.stringify(["全部", "荤菜", "素菜", "小吃", "面食", "早餐", "甜品", "饮品"])
+  JSON.stringify(catBtns) === JSON.stringify(["全部", "荤菜", "素菜", "小吃", "主食", "早餐", "甜品", "饮品"])
     ? ok("AC-01 筛选条含“全部”及七个分类，默认选中“全部”")
     : fail("AC-01 筛选条", catBtns.join(","));
   await page.locator(".cat-btn.active").innerText() === "全部" ? ok("AC-01 默认选中“全部”") : fail("AC-01 默认态");
@@ -57,7 +57,7 @@ try {
     ["麻辣香锅", 19, 8, "荤菜"],
     ["地三鲜", 11, 6, "素菜"],
     ["麻辣烫", 16, 7, "小吃"],
-    ["西红柿鸡蛋面", 12, 6, "面食"],
+    ["西红柿鸡蛋面", 12, 6, "主食"],
     ["小米南瓜粥", 4, 5, "早餐"],
     ["双皮奶", 4, 6, "甜品"],
     ["蜂蜜柠檬水", 4, 5, "饮品"],
@@ -78,8 +78,8 @@ try {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/f02-grouped.png` });
 
-  // AC-13：分类筛选（素菜 → 面食 → 饮品），筛选后可点菜查看详情
-  for (const cat of ["素菜", "面食", "饮品"]) {
+  // AC-13：分类筛选（素菜 → 主食 → 饮品），筛选后可点菜查看详情
+  for (const cat of ["素菜", "主食", "饮品"]) {
     await page.locator(".cat-btn", { hasText: cat }).click();
     await page.waitForTimeout(400);
     const shown = await page.locator(".recipe-card-name").allInnerTexts();
@@ -93,15 +93,15 @@ try {
 
   // AC-14：分类初始化完整性——七类各至少 1 道
   const catCounts = {};
-  for (const cat of ["荤菜", "素菜", "小吃", "面食", "早餐", "甜品", "饮品"]) {
+  for (const cat of ["荤菜", "素菜", "小吃", "主食", "早餐", "甜品", "饮品"]) {
     await page.locator(".cat-btn", { hasText: cat }).click();
     await page.waitForTimeout(350);
     catCounts[cat] = await page.locator(".recipe-card").count();
   }
   const minOk = Object.entries(catCounts).every(([c, n]) => n >= 1);
-  const expectCounts = { "荤菜": 3, "素菜": 1, "小吃": 1, "面食": 1, "早餐": 1, "甜品": 1, "饮品": 1 };
+  const expectCounts = { "荤菜": 3, "素菜": 1, "小吃": 1, "主食": 1, "早餐": 1, "甜品": 1, "饮品": 1 };
   const exactOk = JSON.stringify(catCounts) === JSON.stringify(expectCounts);
-  exactOk ? ok("AC-14 七类各至少 1 道：荤菜 3 / 素菜 1 / 小吃 1 / 面食 1 / 早餐 1 / 甜品 1 / 饮品 1")
+  exactOk ? ok("AC-14 七类各至少 1 道：荤菜 3 / 素菜 1 / 小吃 1 / 主食 1 / 早餐 1 / 甜品 1 / 饮品 1")
     : minOk ? ok(`AC-14 七类各至少 1 道（${JSON.stringify(catCounts)}）`) : fail("AC-14", JSON.stringify(catCounts));
 
   // AC-15：分类切换详情跟随（选中荤菜后切“饮品”→ 详情自动切为蜂蜜柠檬水）

@@ -1,0 +1,282 @@
+[
+  {
+    "name": "糖醋排骨",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 60 分钟",
+    "servings": "3-4 人份",
+    "flavor": "酸甜适口、色泽红亮",
+    "steps": 7,
+    "ingredients": 10
+  },
+  {
+    "name": "鱼香肉丝",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 25 分钟",
+    "servings": "2-3 人份",
+    "flavor": "咸甜酸辣、姜葱蒜香浓",
+    "steps": 6,
+    "ingredients": 15
+  },
+  {
+    "name": "可乐鸡翅",
+    "category": "荤菜",
+    "difficulty": "简单",
+    "cookTime": "约 35 分钟",
+    "servings": "2-3 人份",
+    "flavor": "甜香红亮、肉嫩多汁",
+    "steps": 5,
+    "ingredients": 8
+  },
+  {
+    "name": "油焖大虾",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 20 分钟",
+    "servings": "2-3 人份",
+    "flavor": "咸甜浓郁、虾油香浓",
+    "steps": 6,
+    "ingredients": 11
+  },
+  {
+    "name": "肉末茄子",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 25 分钟",
+    "servings": "2-3 人份",
+    "flavor": "酱香浓郁、茄子软糯",
+    "steps": 6,
+    "ingredients": 12
+  },
+  {
+    "name": "青椒肉丝",
+    "category": "荤菜",
+    "difficulty": "简单",
+    "cookTime": "约 20 分钟",
+    "servings": "2-3 人份",
+    "flavor": "椒香浓郁、滑嫩下饭",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "回锅肉",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 40 分钟",
+    "servings": "3-4 人份",
+    "flavor": "肥而不腻、酱香蒜苗浓",
+    "steps": 6,
+    "ingredients": 11
+  },
+  {
+    "name": "糖醋里脊",
+    "category": "荤菜",
+    "difficulty": "较难",
+    "cookTime": "约 30 分钟",
+    "servings": "2-3 人份",
+    "flavor": "外酥里嫩、酸甜挂汁",
+    "steps": 7,
+    "ingredients": 13
+  },
+  {
+    "name": "酸菜鱼",
+    "category": "荤菜",
+    "difficulty": "较难",
+    "cookTime": "约 45 分钟",
+    "servings": "3-4 人份",
+    "flavor": "酸辣开胃、鱼片滑嫩",
+    "steps": 7,
+    "ingredients": 15
+  },
+  {
+    "name": "白菜猪肉炖粉条",
+    "category": "荤菜",
+    "difficulty": "简单",
+    "cookTime": "约 40 分钟",
+    "servings": "3-4 人份",
+    "flavor": "汤浓味厚、东北家常",
+    "steps": 6,
+    "ingredients": 11
+  },
+  {
+    "name": "麻婆豆腐",
+    "category": "荤菜",
+    "difficulty": "中等",
+    "cookTime": "约 20 分钟",
+    "servings": "2-3 人份",
+    "flavor": "麻辣鲜香、嫩烫酥香",
+    "steps": 7,
+    "ingredients": 13
+  },
+  {
+    "name": "玉米排骨汤",
+    "category": "荤菜",
+    "difficulty": "简单",
+    "cookTime": "约 90 分钟",
+    "servings": "3-4 人份",
+    "flavor": "汤色清甜、玉米香浓",
+    "steps": 6,
+    "ingredients": 9
+  },
+  {
+    "name": "土豆丝炒肉",
+    "category": "荤菜",
+    "difficulty": "简单",
+    "cookTime": "约 20 分钟",
+    "servings": "2-3 人份",
+    "flavor": "脆嫩咸香、家常下饭",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "手撕包菜",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2-3 人份",
+    "flavor": "酸辣爽脆、锅气十足",
+    "steps": 5,
+    "ingredients": 9
+  },
+  {
+    "name": "芹菜炒香干",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2-3 人份",
+    "flavor": "清脆爽口、豆香浓郁",
+    "steps": 5,
+    "ingredients": 9
+  },
+  {
+    "name": "蒜蓉油麦菜",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 10 分钟",
+    "servings": "2-3 人份",
+    "flavor": "蒜香浓郁、清爽脆嫩",
+    "steps": 4,
+    "ingredients": 6
+  },
+  {
+    "name": "干锅花菜",
+    "category": "素菜",
+    "difficulty": "中等",
+    "cookTime": "约 25 分钟",
+    "servings": "2-3 人份",
+    "flavor": "干香微辣、焦香脆嫩",
+    "steps": 6,
+    "ingredients": 11
+  },
+  {
+    "name": "酸辣藕丁",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2-3 人份",
+    "flavor": "酸辣开胃、脆爽可口",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "紫菜蛋花汤",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 10 分钟",
+    "servings": "2-3 人份",
+    "flavor": "清淡鲜美、蛋花如云",
+    "steps": 5,
+    "ingredients": 9
+  },
+  {
+    "name": "醋溜白菜",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 10 分钟",
+    "servings": "2-3 人份",
+    "flavor": "酸辣脆爽、开胃解腻",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "家常烧豆腐",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 20 分钟",
+    "servings": "2-3 人份",
+    "flavor": "咸鲜微甜、豆腐软韧",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "酸辣土豆丝",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2-3 人份",
+    "flavor": "酸辣脆爽、开胃下饭",
+    "steps": 5,
+    "ingredients": 8
+  },
+  {
+    "name": "木耳炒山药",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2-3 人份",
+    "flavor": "清脆爽口、清淡养生",
+    "steps": 5,
+    "ingredients": 11
+  },
+  {
+    "name": "丝瓜蛋汤",
+    "category": "素菜",
+    "difficulty": "简单",
+    "cookTime": "约 10 分钟",
+    "servings": "2 人份",
+    "flavor": "清甜滑嫩、夏日清爽",
+    "steps": 5,
+    "ingredients": 9
+  },
+  {
+    "name": "白菜猪肉饺子",
+    "category": "主食",
+    "difficulty": "中等",
+    "cookTime": "约 90 分钟（含醒面）",
+    "servings": "3-4 人份（约 60 只）",
+    "flavor": "皮薄馅足、鲜嫩多汁",
+    "steps": 8,
+    "ingredients": 13
+  },
+  {
+    "name": "韭菜鸡蛋饺子",
+    "category": "主食",
+    "difficulty": "中等",
+    "cookTime": "约 80 分钟（含醒面）",
+    "servings": "3-4 人份（约 60 只）",
+    "flavor": "韭香浓郁、清爽素净",
+    "steps": 7,
+    "ingredients": 10
+  },
+  {
+    "name": "鸡蛋煎饼",
+    "category": "早餐",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2 人份（4 张）",
+    "flavor": "外软内嫩、葱香蛋香",
+    "steps": 5,
+    "ingredients": 8
+  },
+  {
+    "name": "鸡蛋蔬菜饼",
+    "category": "早餐",
+    "difficulty": "简单",
+    "cookTime": "约 15 分钟",
+    "servings": "2 人份（6 张）",
+    "flavor": "外脆内软、蔬菜清甜",
+    "steps": 5,
+    "ingredients": 9
+  }
+]

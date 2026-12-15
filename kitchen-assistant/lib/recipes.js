@@ -2,8 +2,8 @@
 // V1.2：新增 category 字段与七个固定分类；默认菜谱由 4 道扩至 9 道，每类至少 1 道
 // 调味料用量均为精确克数/勺数；勺以瓷勺计（1 瓷勺 ≈ 15 克）
 
-// 七个固定分类（PRD FR-05：荤菜、素菜、小吃、面食、早餐、甜品、饮品）
-export const CATEGORIES = ["荤菜", "素菜", "小吃", "面食", "早餐", "甜品", "饮品"];
+// 七个固定分类（PRD FR-05：荤菜、素菜、小吃、主食、早餐、甜品、饮品；V1.4：“面食”更名为“主食”）
+export const CATEGORIES = ["荤菜", "素菜", "小吃", "主食", "早餐", "甜品", "饮品"];
 
 export const BUILTIN_RECIPES = [
   {
@@ -196,7 +196,7 @@ export const BUILTIN_RECIPES = [
   {
     id: "recipe-006",
     name: "西红柿鸡蛋面",
-    category: "面食",
+    category: "主食",
     difficulty: "简单",
     cookTime: "约 20 分钟",
     servings: "1-2 人份",

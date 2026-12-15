@@ -2,7 +2,7 @@
 # make_android_assets.py — 生成安卓 assets/index.html（注入手机端上下分栏布局 CSS）与应用图标
 import os
 
-ROOT = "/home/z/my-project"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC_HTML = os.path.join(ROOT, "download", "厨房助手.html")
 PROJ = os.path.join(ROOT, "scripts", "android_app")
 ASSET_HTML = os.path.join(PROJ, "assets", "index.html")
@@ -51,6 +51,21 @@ MOBILE_CSS = """
   .field { margin-bottom: 12px; }
   .field-label { font-size: 13px; }
   .input, .select, .textarea { font-size: 14px; padding: 8px 10px; }
+  .manage-box { padding: 10px; gap: 8px; }
+  .manage-row { gap: 8px; }
+  .manage-row .select { flex: 1 1 45%; }
+  .btn-mini, .btn-ghost-mini, .btn-danger { padding: 8px 14px; font-size: 12.5px; }
+  .manage-warn, .manage-note { font-size: 11.5px; }
+  /* ── V1.5 账户体系手机适配 ── */
+  .topbar { padding: 7px 12px; }
+  .account-name { font-size: 12.5px; max-width: 96px; }
+  .guest-actions .link-btn { padding: 3px 12px; font-size: 12px; }
+  .auth-view { padding: 16px 12px; gap: 12px; }
+  .auth-card { width: 100%; padding: 22px 20px 18px; }
+  .auth-notice { width: 100%; }
+  .btn-auth { letter-spacing: 4px; text-indent: 4px; height: 44px; }
+  .modal-card { width: 100%; padding: 18px 16px; }
+  .toast { bottom: 20px; max-width: 84%; text-align: center; }
 }
 """
 

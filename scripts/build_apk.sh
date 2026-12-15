@@ -2,12 +2,12 @@
 # build_apk.sh — 厨房助手安卓 APK 构建链（无 Gradle：aapt2 → ecj → d8 → zip → zipalign → apksigner）
 set -e
 
-SDK=/home/z/android-sdk
+SDK="${SDK:-/home/z/android-sdk}"
 BT=$SDK/build-tools/34.0.0
 AJAR=$SDK/platforms/android-34/android.jar
-PROJ=/home/z/my-project/scripts/android_app
-ECJ=/home/z/ecj.jar
-OUT_APK="$PROJ/厨房助手V1.2.apk"
+PROJ="$(cd "$(dirname "$0")/android_app" && pwd)"
+ECJ="${ECJ:-/home/z/ecj.jar}"
+OUT_APK="$PROJ/厨房助手V1.5.apk"
 
 cd "$PROJ"
 rm -rf build && mkdir -p build/gen build/obj build/dex
@@ -24,8 +24,8 @@ echo "== 2) aapt2 link（打包 manifest/assets/res，生成 R.java）=="
   --java build/gen \
   --min-sdk-version 21 \
   --target-sdk-version 34 \
-  --version-code 12 \
-  --version-name "1.2" \
+  --version-code 15 \
+  --version-name "1.5" \
   --auto-add-overlay \
   build/res.zip
 
@@ -46,9 +46,10 @@ cd build/dex && zip -q -u "../unsigned.apk" classes.dex && cd "$PROJ"
 echo "== 6) zipalign =="
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
 
-echo "== 7) 生成签名密钥（自签名，个人使用）=="
-if [ ! -f build/kitchen.keystore ]; then
-  keytool -genkeypair -v -keystore build/kitchen.keystore -storetype PKCS12 \
+echo "== 7) 签名密钥（持久保存于工程目录，各版本签名一致，支持覆盖升级）=="
+KS="$PROJ/kitchen.keystore"
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -v -keystore "$KS" -storetype PKCS12 \
     -alias kitchenassistant -storepass kitchen123 -keypass kitchen123 \
     -keyalg RSA -keysize 2048 -validity 10950 \
     -dname "CN=Kitchen Assistant, OU=Personal, O=KitchenAssistant, C=CN" >/dev/null 2>&1
@@ -56,7 +57,7 @@ fi
 
 echo "== 8) apksigner 签名 =="
 "$BT/apksigner" sign \
-  --ks build/kitchen.keystore \
+  --ks "$KS" \
   --ks-pass pass:kitchen123 --key-pass pass:kitchen123 \
   --out "$OUT_APK" \
   build/aligned.apk

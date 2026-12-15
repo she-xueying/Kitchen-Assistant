@@ -180,6 +180,7 @@ function h1(text) {
   return new Paragraph({
     heading: HeadingLevel.HEADING_1,
     alignment: AlignmentType.CENTER,
+    keepNext: true,
     spacing: { before: 360, after: 160, line: 312 },
     children: [new TextRun({ text, bold: true, size: 32, color: P.primary,
       font: { eastAsia: "SimHei", ascii: "Times New Roman" } })],
@@ -188,6 +189,7 @@ function h1(text) {
 function h2(text) {
   return new Paragraph({
     heading: HeadingLevel.HEADING_2,
+    keepNext: true,
     spacing: { before: 240, after: 120, line: 312 },
     children: [new TextRun({ text, bold: true, size: 28, color: P.primary,
       font: { eastAsia: "SimHei", ascii: "Times New Roman" } })],

@@ -9,7 +9,7 @@ import sys
 
 from PIL import Image
 
-ROOT = "/home/z/my-project"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 IMG_DIR = os.path.join(ROOT, "kitchen-assistant", "public", "images")
 OUT_HTML = os.path.join(ROOT, "download", "厨房助手.html")
 

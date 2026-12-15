@@ -25,9 +25,9 @@ try {
   const catVisible = await page.locator(".cat-btn").first().isVisible();
   catVisible ? ok("分类筛选条可见") : fail("分类条不可见");
 
-  // 2) 核心功能：9 卡默认渲染 + 详情
+  // 2) 核心功能：37 卡默认渲染 + 详情
   const cards = await page.locator(".recipe-card").count();
-  cards === 9 ? ok("内置菜谱卡片 9 张") : fail("卡数", `got ${cards}`);
+  cards === 37 ? ok("内置菜谱卡片 37 张") : fail("卡数", `got ${cards}`);
   const hero = await page.locator(".detail-hero").first().isVisible();
   hero ? ok("详情大图可见") : fail("详情大图不可见");
   const steps = await page.locator(".step-item").count();
@@ -45,18 +45,58 @@ try {
   await page.locator(".add-btn").tap();
   await page.waitForTimeout(300);
   await page.locator("#fName").fill("手机测试菜");
-  await page.locator("#fCategory").selectOption("面食");
+  await page.locator("#fCategory").selectOption("主食");
   await page.locator(".ing-row .input.name").first().fill("测试面粉");
   await page.locator(".ing-row .input.num").first().fill("300");
   await page.locator(".step-row .textarea").first().fill("和面、醒发、蒸熟。");
   await page.locator("#btnSave").tap();
   await page.waitForTimeout(300);
   const after = await page.locator(".recipe-card").count();
-  after === 10 ? ok("手机端上传保存成功 (10 道)") : fail("上传保存", `got ${after}`);
+  after === 38 ? ok("手机端上传保存成功 (38 道)") : fail("上传保存", `got ${after}`);
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(400);
   const persist = await page.locator(".recipe-card").count();
-  persist === 10 ? ok("重载后自定义菜谱持久 (10 道)") : fail("持久化", `got ${persist}`);
+  persist === 38 ? ok("重载后自定义菜谱持久 (38 道)") : fail("持久化", `got ${persist}`);
+
+  // 5) V1.4：分类条含主食、无面食
+  const cats = await page.locator(".cat-btn").allInnerTexts();
+  cats.includes("主食") && !cats.includes("面食")
+    ? ok("手机端分类条含主食且无面食") : fail("手机分类条", cats.join(","));
+
+  // 6) V1.4：修改自定义菜分类 + 删除（触屏）
+  await page.locator(".recipe-card").filter({ hasText: "手机测试菜" }).tap();
+  await page.waitForTimeout(300);
+  await page.locator("#manageCategory").selectOption("甜品");
+  await page.locator("[data-apply-cat]").tap();
+  await page.waitForTimeout(300);
+  const mt = await page.locator(".tag.cat-tag").innerText();
+  mt.includes("甜品") ? ok("手机端改分类成功") : fail("手机端改分类", mt);
+  await page.locator("[data-del-recipe]").tap();
+  await page.waitForTimeout(200);
+  const armed = await page.locator("[data-del-confirm]").count();
+  armed === 1 ? ok("手机端删除需二次确认") : fail("手机端二次确认", `got ${armed}`);
+  await page.locator("[data-del-confirm]").tap();
+  await page.waitForTimeout(300);
+  const m1 = await page.locator(".recipe-card").count();
+  m1 === 37 ? ok("手机端删除自定义菜 (37)") : fail("手机端删除", `got ${m1}`);
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const m2 = await page.locator(".recipe-card").count();
+  m2 === 37 ? ok("手机端删除持久 (37)") : fail("手机端删除持久", `got ${m2}`);
+
+  // 7) V1.4：删除内置菜 + 恢复（触屏）
+  await page.locator(".recipe-card").filter({ hasText: "红烧肉" }).tap();
+  await page.waitForTimeout(300);
+  await page.locator("[data-del-recipe]").tap();
+  await page.waitForTimeout(200);
+  await page.locator("[data-del-confirm]").tap();
+  await page.waitForTimeout(300);
+  const m3 = await page.locator(".recipe-card").count();
+  m3 === 36 ? ok("手机端删除内置菜 (36)") : fail("手机端删内置", `got ${m3}`);
+  await page.locator("[data-restore]").first().tap();
+  await page.waitForTimeout(300);
+  const m4 = await page.locator(".recipe-card").count();
+  m4 === 37 ? ok("手机端恢复内置菜 (37)") : fail("手机端恢复", `got ${m4}`);
 
   await page.screenshot({ path: `${SHOTS}/android-mobile.png` });
 

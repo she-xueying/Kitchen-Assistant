@@ -1,6 +1,6 @@
 #!/bin/bash
 # gen_images.sh — 按 PRD 附录 A 配图说明批量生成 4 菜品图 + 31 步骤图
-cd /home/z/my-project/kitchen-assistant/public/images
+cd "$(dirname "$0")/../kitchen-assistant/public/images"
 
 STYLE="暖色调自然光，中式家常厨房，真实美食摄影，画面干净聚焦，高清细节"
 gen() { # $1=文件名 $2=提示词 $3=尺寸

@@ -1,5 +1,5 @@
 // extract_recipes.mjs — 从 Next.js 项目提取菜谱数据为 JSON（图片引用改为 img:KEY）
-import { CATEGORIES, BUILTIN_RECIPES } from "./recipes_src.mjs";
+import { ALL_CATEGORIES as CATEGORIES, ALL_RECIPES as BUILTIN_RECIPES } from "./recipes_combined.mjs";
 import fs from "node:fs";
 
 const key = (p) => String(p).replace(/^\/images\//, "").replace(/\.jpg$/, "");

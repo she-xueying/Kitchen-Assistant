@@ -13,7 +13,7 @@ const { ch1, ch2, ch3 } = require("./prd_content_part1");
 const { ch4, ch5, ch6 } = require("./prd_content_part2");
 const { appA, appB } = require("./prd_content_part3");
 
-const OUT = "/home/z/my-project/download/厨房助手软件产品需求文档PRD_V1.2.docx";
+const OUT = path.join(__dirname, "..", "download", "厨房助手软件产品需求文档PRD_V1.5.docx");
 
 // ── 页面与页码 ──
 const pgSize = { width: 11906, height: 16838 };
@@ -56,15 +56,15 @@ const numberingConfig = ["steps-a1", "steps-a2", "steps-a3", "steps-a4", "steps-
 // ── 封面配置（R4 + GO-1） ──
 const coverConfig = {
   title: "厨房助手软件产品需求文档",
-  subtitle: "桌面风格 · 菜谱浏览与烹饪指导应用",
+  subtitle: "桌面绿色版 / 安卓版 · 离线菜谱应用 · 本地账户",
   englishLabel: "PRODUCT REQUIREMENTS DOCUMENT",
   metaLines: [
-    "文档版本：V1.2",
-    "编写日期：2026 年 12 月 14 日",
+    "文档版本：V1.5（与软件版本号对齐）",
+    "编写日期：2026 年 12 月 15 日",
     "文档状态：待评审（活文档，可实时修改）",
   ],
   footerLeft: "厨房助手项目组",
-  footerRight: "Kitchen Assistant · PRD V1.2",
+  footerRight: "Kitchen Assistant · PRD V1.5",
   palette: COVER,
 };
 
@@ -98,7 +98,7 @@ const bodyChildren = [
 // ── 文档 ──
 const doc = new Document({
   creator: "厨房助手项目组",
-  title: "厨房助手软件产品需求文档 V1.2",
+  title: "厨房助手软件产品需求文档 V1.5",
   styles: {
     default: {
       document: {
@@ -148,6 +148,7 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then(buf => {
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, buf);
   console.log("WROTE", OUT, buf.length, "bytes");
 }).catch(e => { console.error("FAILED:", e); process.exit(1); });
