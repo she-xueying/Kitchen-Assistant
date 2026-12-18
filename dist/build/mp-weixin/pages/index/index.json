@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "厨房助手",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "list-panel": "../../components/ListPanel",
+    "recipe-detail": "../../components/RecipeDetail",
+    "account-chip": "../../components/AccountChip",
+    "guide-modal": "../../components/GuideModal",
+    "privacy-gate": "../../components/PrivacyGate",
+    "tonight-card": "../../components/TonightCard"
+  }
+}

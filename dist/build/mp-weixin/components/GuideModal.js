@@ -1,0 +1,1 @@
+"use strict";const e=require("../common/vendor.js"),o={__name:"GuideModal",props:{visible:{type:Boolean,default:!1}},emits:["close","login","register"],setup:o=>(i,s)=>e.e({a:o.visible},o.visible?{b:e.o(e=>i.$emit("login"),"89"),c:e.o(e=>i.$emit("register"),"7a"),d:e.o(e=>i.$emit("close"),"32"),e:e.o(e=>i.$emit("close"),"d1")}:{})};wx.createComponent(o);

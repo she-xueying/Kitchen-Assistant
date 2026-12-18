@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "ingredient-table": "./IngredientTable",
+    "step-list": "./StepList",
+    "guide-modal": "./GuideModal",
+    "cook-checklist": "./CookChecklist"
+  }
+}

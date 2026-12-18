@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "烹饪模式",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "cook-checklist": "../../components/CookChecklist"
+  }
+}

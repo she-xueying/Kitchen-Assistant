@@ -1,0 +1,1 @@
+"use strict";exports.migrateSchema=function(r,e){try{const t=Number(r("schema-version",0)||0);if(3===t)return{ok:!0,migrated:!1};if(t>3)return{ok:!0,migrated:!1};return e("schema-version",3)?{ok:!0,migrated:!0}:{ok:!1,migrated:!1}}catch(t){return{ok:!1,migrated:!1}}},exports.mirrorDelete=function(r){},exports.mirrorPut=function(r,e){};

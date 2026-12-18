@@ -1,0 +1,1 @@
+<view><view wx:for="{{a}}" wx:for-item="step" wx:key="e" class="step-item"><view class="step-no">{{step.a}}</view><image wx:if="{{step.b}}" class="step-img" src="{{step.c}}" mode="aspectFill" lazy-load/><view class="step-text">{{step.d}}</view></view></view>

@@ -1,0 +1,25 @@
+{
+  "name": "kitchen-assistant-uni",
+  "version": "2.2.0",
+  "private": true,
+  "description": "厨房助手 V2.2 —— Vue3 + uni-app 离线菜谱应用（H5 / 安卓 WebView 壳 / 微信小程序）：冰箱库存、今晚能做什么、烹饪模式、本地数据加固",
+  "scripts": {
+    "dev:h5": "uni -p h5",
+    "build:h5": "uni build -p h5",
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "@dcloudio/uni-h5": "3.0.0-5030920261208003",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5030920261208003",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.8",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
+    "vite": "5.2.8"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/detail/detail",
+    "pages/edit/edit",
+    "pages/account/account",
+    "pages/fridge/fridge",
+    "pages/cook/cook",
+    "pages/privacy/privacy"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "厨房助手",
+    "navigationBarBackgroundColor": "#FFF9F2",
+    "backgroundColor": "#FFF9F2"
+  },
+  "usingComponents": {}
+}

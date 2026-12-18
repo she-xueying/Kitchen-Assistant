@@ -1,0 +1,1 @@
+"use strict";const e=require("../common/vendor.js"),t=require("../config/index.js"),r={__name:"StepList",props:{steps:{type:Array,default:()=>[]}},setup(r){const s=e=>t.imageUrl(e.image);return(t,a)=>({a:e.f(r.steps,(t,r,a)=>e.e({a:e.t(r+1),b:t.image},t.image?{c:s(t)}:{},{d:e.t(t.text),e:r}))})}};wx.createComponent(r);
